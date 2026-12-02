@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --ink: #24332c;
-  --muted: #65736b;
+  --muted: #5f6d65;
   --paper: #f4f6f1;
   --surface: #ffffff;
   --green: #356b50;
@@ -19,6 +19,7 @@
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -128,6 +129,33 @@ h1 {
 
 .tool-panel[hidden] {
   display: none;
+}
+
+/* Second-level tabs inside a tool: underlined, so they read as secondary to the main pill tabs. */
+.subtabs {
+  display: flex;
+  margin: 0 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.subtab {
+  flex: 1 1 0;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.subtab[aria-selected="true"] {
+  border-bottom-color: var(--green);
+  color: var(--green-dark);
 }
 
 .panel-heading {

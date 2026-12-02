@@ -1,0 +1,12 @@
+{
+  "name": "trail-pal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Little tools for big climbs: elevation calculators for the treadmill and the stair stepper.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
