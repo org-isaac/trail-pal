@@ -1,19 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Trail Pal: simple tools for tracking your training elevation gain.">
   <meta name="theme-color" content="#28543e">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Trail Pal">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest?v=2">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" href="./favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="512x512" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
   <title>Trail Pal — little tools for big climbs</title>
   <link rel="stylesheet" href="./styles.css">
+  <script src="./calc.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./pwa.js" defer></script>
 </head>
@@ -64,54 +66,114 @@
         <div class="panel-heading">
           <p class="eyebrow">Tool 01</p>
           <h2>Treadmill elevation</h2>
-          <p>Turn your incline session into metres climbed.</p>
+          <p>Turn your incline session into metres climbed, or work out how far you need to go.</p>
         </div>
 
-        <div class="calculator-fields" id="treadmill-fields">
-          <div class="field-grid">
-            <div class="field">
-              <label for="incline-level">Incline level</label>
-              <select id="incline-level" name="incline" required>
-                <option value="" selected disabled>Choose incline</option>
-                <option value="1">1%</option>
-                <option value="2">2%</option>
-                <option value="3">3%</option>
-                <option value="4">4%</option>
-                <option value="5">5%</option>
-                <option value="6">6%</option>
-                <option value="7">7%</option>
-                <option value="8">8%</option>
-                <option value="9">9%</option>
-                <option value="10">10%</option>
-                <option value="11">11%</option>
-                <option value="12">12%</option>
-              </select>
+        <div class="subtabs" role="tablist" aria-label="Treadmill calculation">
+          <button
+            class="subtab"
+            id="treadmill-forward-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="treadmill-forward-panel"
+            tabindex="0"
+          >
+            Elevation gain
+          </button>
+          <button
+            class="subtab"
+            id="treadmill-reverse-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="treadmill-reverse-panel"
+            tabindex="-1"
+          >
+            Distance needed
+          </button>
+        </div>
+
+        <div
+          id="treadmill-forward-panel"
+          role="tabpanel"
+          aria-labelledby="treadmill-forward-tab"
+        >
+          <div class="calculator-fields" id="treadmill-fields">
+            <div class="field-grid">
+              <div class="field">
+                <label for="incline-level">Incline level</label>
+                <select id="incline-level" name="incline" required>
+                  <option value="" selected disabled>Choose incline</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="distance-km">Distance (km)</label>
+                <input
+                  id="distance-km"
+                  name="distance"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="any"
+                  placeholder="e.g. 10.5"
+                >
+                <p class="field-hint">Decimals are fine, e.g. 4.5 km.</p>
+              </div>
             </div>
 
-            <div class="field">
-              <label for="distance-km">Distance (km)</label>
-              <input
-                id="distance-km"
-                name="distance"
-                type="number"
-                inputmode="decimal"
-                min="0.01"
-                step="any"
-                placeholder="e.g. 10.5"
-              >
-              <p class="field-hint">Decimals are fine, e.g. 4.5 km.</p>
-            </div>
+            <p class="error-message" id="treadmill-error" role="alert" hidden></p>
           </div>
 
-          <p class="error-message" id="treadmill-error" role="alert" hidden></p>
+          <div class="result-card" aria-live="polite" aria-atomic="true">
+            <p class="result-label">Estimated elevation gain</p>
+            <output class="result-value" id="treadmill-result">—</output>
+            <p class="result-note" id="treadmill-note">Enter your incline and distance to see your climb.</p>
+          </div>
+          <p class="calculation-note">Estimate: distance in metres × incline percentage. For example, 10 km at 5% is approximately 500 m.</p>
         </div>
 
-        <div class="result-card" aria-live="polite" aria-atomic="true">
-          <p class="result-label">Estimated elevation gain</p>
-          <output class="result-value" id="treadmill-result">—</output>
-          <p class="result-note" id="treadmill-note">Enter your incline and distance to see your climb.</p>
+        <div
+          id="treadmill-reverse-panel"
+          role="tabpanel"
+          aria-labelledby="treadmill-reverse-tab"
+          hidden
+        >
+          <div class="calculator-fields" id="treadmill-reverse-fields">
+            <div class="field-grid">
+              <div class="field">
+                <label for="reverse-incline-level">Incline level</label>
+                <select id="reverse-incline-level" name="reverse-incline" required>
+                  <option value="" selected disabled>Choose incline</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="target-gain-treadmill">Target elevation gain (m)</label>
+                <input
+                  id="target-gain-treadmill"
+                  name="target-gain-treadmill"
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  step="any"
+                  placeholder="e.g. 500"
+                >
+                <p class="field-hint">How much you want to climb, in metres.</p>
+              </div>
+            </div>
+
+            <p class="error-message" id="treadmill-reverse-error" role="alert" hidden></p>
+          </div>
+
+          <div class="result-card" aria-live="polite" aria-atomic="true">
+            <p class="result-label">Distance needed</p>
+            <output class="result-value" id="treadmill-reverse-result">—</output>
+            <p class="result-note" id="treadmill-reverse-note">Enter your target elevation and incline to see the distance.</p>
+          </div>
+          <p class="calculation-note">Estimate: target elevation in metres ÷ (incline percentage × 10), in kilometres. For example, climbing 500 m at 5% takes approximately 10 km.</p>
         </div>
-        <p class="calculation-note">Estimate: distance in metres × incline percentage. For example, 10 km at 5% is approximately 500 m.</p>
       </section>
 
       <section
@@ -125,33 +187,96 @@
         <div class="panel-heading">
           <p class="eyebrow">Tool 02</p>
           <h2>Stair stepper elevation</h2>
-          <p>Every floor counts. See how high you've climbed.</p>
+          <p>Every floor counts. See how high you've climbed, or how many floors you need.</p>
         </div>
 
-        <div class="calculator-fields" id="stairs-fields">
-          <div class="field">
-            <label for="floor-count">Number of floors</label>
-            <input
-              id="floor-count"
-              name="floors"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              step="1"
-              placeholder="e.g. 30"
-            >
-            <p class="field-hint">Whole numbers only. One floor = 3.25 metres.</p>
+        <div class="subtabs" role="tablist" aria-label="Stair stepper calculation">
+          <button
+            class="subtab"
+            id="stairs-forward-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="stairs-forward-panel"
+            tabindex="0"
+          >
+            Elevation gain
+          </button>
+          <button
+            class="subtab"
+            id="stairs-reverse-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="stairs-reverse-panel"
+            tabindex="-1"
+          >
+            Floors needed
+          </button>
+        </div>
+
+        <div
+          id="stairs-forward-panel"
+          role="tabpanel"
+          aria-labelledby="stairs-forward-tab"
+        >
+          <div class="calculator-fields" id="stairs-fields">
+            <div class="field">
+              <label for="floor-count">Number of floors</label>
+              <input
+                id="floor-count"
+                name="floors"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                placeholder="e.g. 30"
+              >
+              <p class="field-hint">Whole numbers only. One floor = <span data-floor-height>3.25</span> metres.</p>
+            </div>
+
+            <p class="error-message" id="stairs-error" role="alert" hidden></p>
           </div>
 
-          <p class="error-message" id="stairs-error" role="alert" hidden></p>
+          <div class="result-card" aria-live="polite" aria-atomic="true">
+            <p class="result-label">Estimated elevation gain</p>
+            <output class="result-value" id="stairs-result">—</output>
+            <p class="result-note" id="stairs-note">Enter your floors to see your climb.</p>
+          </div>
+          <p class="calculation-note">Based on <span data-floor-height>3.25</span> metres of elevation per floor.</p>
         </div>
 
-        <div class="result-card" aria-live="polite" aria-atomic="true">
-          <p class="result-label">Estimated elevation gain</p>
-          <output class="result-value" id="stairs-result">—</output>
-          <p class="result-note" id="stairs-note">Enter your floors to see your climb.</p>
+        <div
+          id="stairs-reverse-panel"
+          role="tabpanel"
+          aria-labelledby="stairs-reverse-tab"
+          hidden
+        >
+          <div class="calculator-fields" id="stairs-reverse-fields">
+            <div class="field">
+              <label for="target-gain-stairs">Target elevation gain (m)</label>
+              <input
+                id="target-gain-stairs"
+                name="target-gain-stairs"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                step="any"
+                placeholder="e.g. 100"
+              >
+              <p class="field-hint">How much you want to climb, in metres. One floor = <span data-floor-height>3.25</span> metres.</p>
+            </div>
+
+            <p class="error-message" id="stairs-reverse-error" role="alert" hidden></p>
+          </div>
+
+          <div class="result-card" aria-live="polite" aria-atomic="true">
+            <p class="result-label">Floors needed</p>
+            <output class="result-value" id="stairs-reverse-result">—</output>
+            <p class="result-note" id="stairs-reverse-note">Enter your target elevation to see the floors needed.</p>
+          </div>
+          <p class="calculation-note">Target elevation ÷ <span data-floor-height>3.25</span> metres per floor, rounded up to a whole floor so you reach your target.</p>
         </div>
-        <p class="calculation-note">Based on 3.25 metres of elevation per floor.</p>
       </section>
     </main>
 
